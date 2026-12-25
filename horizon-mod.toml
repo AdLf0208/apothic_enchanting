@@ -1,0 +1,32 @@
+# Apothic Enchanting for Horizon — SDK-v2 package (migrated from the retired
+# `.hnmod` container; Horizon's mod-API merge retired that format).
+#
+# One flat package: this manifest is the only identity, `assets/` and `data/`
+# are the carried content (the table block, its menu, models, textures, lang,
+# recipe, loot table and tags), `src/` is the port's code
+# (`src/lib.rs` the one `impl Hooks`, `src/table.rs` its Parts,
+# `src/runtime.rs` the pure table engine carried unchanged from slice 1).
+#
+# Licence: the code is MIT (upstream), but the carried assets are All Rights
+# Reserved (`LICENSE_ASSETS` at the read commit) -> effective rank 4,
+# local-only forever, never published.
+id = "apothic_enchanting"
+name = "Apothic Enchanting"
+version = "0.1.1"
+description = """A port of Apothic Enchanting's enchanting table for Horizon: the table block
+with its own block entity, a two-slot menu (the item and the lapis fuel) and a screen, the shelf-stat
+sweep (Eterna, Quanta, Arcana, clues) with its step-ladder cap, the three offers the stats produce, and
+an offer press that rolls enchantments and charges the experience in points, plus the
+`/apothic_enchanting stats` readout. The 24 Apothic shelves, the Raven table, infusion, reforging
+and the mod's 21 enchantments are not ported yet."""
+authors = ["Shadows-of-Fire", "AdLf0208"]
+# The content API: exact and checked. This package ships carried content beside
+# its code, so the capability is a real claim.
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.4.1"
+horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "apothic_enchanting:hellshelf"
+    },
+    {
+      "id": "apothic_enchanting:seashelf"
+    }
+  ]
+}
