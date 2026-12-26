@@ -22,9 +22,9 @@ use mod_api::{
 };
 
 use crate::runtime::{
-    DATA_ARCANA, DATA_COST, DATA_ETERNA, DATA_QUANTA, FLOOR_ETERNA, ITEM_SLOT, LAPIS_SLOT,
-    Random as TableRandom, SEASHELF_STATS, SLOT_COUNT, TABLE_BLOCK, TABLE_MENU, TableStats,
-    click_allowed, costs, power, quanta_factor, total_points, xp_cost,
+    DATA_ARCANA, DATA_COST, DATA_ETERNA, DATA_QUANTA, DEEPSHELF_STATS, FLOOR_ETERNA, ITEM_SLOT,
+    LAPIS_SLOT, Random as TableRandom, SEASHELF_STATS, SLOT_COUNT, TABLE_BLOCK, TABLE_MENU,
+    TableStats, click_allowed, costs, power, quanta_factor, total_points, xp_cost,
 };
 
 /// The block-entity type's path in this mod's namespace.
@@ -35,6 +35,8 @@ const TABLE_BLOCK_PATH: &str = "apothic_enchanting_table";
 const SHELF_BLOCK: &str = "apothic_enchanting:hellshelf";
 /// The Seashelf block (the second carried Apothic shelf).
 const SEASHELF_BLOCK: &str = "apothic_enchanting:seashelf";
+/// The Deepshelf block (the third carried Apothic shelf).
+const DEEPSHELF_BLOCK: &str = "apothic_enchanting:deepshelf";
 /// The tag that marks a block as transmitting enchanting power.
 const TRANSMITTER: &str = "minecraft:enchantment_power_transmitter";
 /// The tag that marks a block as providing enchanting power.
@@ -51,6 +53,13 @@ const OFFER_Y: f32 = 14.0;
 const OFFER_H: f32 = 19.0;
 /// The width of one offer row.
 const OFFER_W: f32 = 108.0;
+/// An offer row's text: opaque arcane green (`DrawContext::text` takes ARGB;
+/// a colour without the `0xFF` alpha draws nothing).
+const OFFER_COLOR: u32 = 0xFF80_FF20;
+/// An empty offer row's dash: opaque grey.
+const OFFER_EMPTY_COLOR: u32 = 0xFF60_6060;
+/// The stats line under the slots: opaque dark grey.
+const STATS_COLOR: u32 = 0xFF40_4040;
 
 /// The table each player last opened, so a click in its menu can recompute the
 /// offers from the shelves around it. `menu_clicked` says which window and
@@ -77,6 +86,8 @@ pub(crate) fn declare(registrar: &mut dyn Registrar, context: &RegistrationConte
     registrar.block_part(shelf, crate::shelf::ShelfPower);
     let sea = registrar.block_key(SEASHELF_BLOCK);
     registrar.block_part(sea, crate::shelf::SeashelfPower);
+    let deep = registrar.block_key(DEEPSHELF_BLOCK);
+    registrar.block_part(deep, crate::shelf::DeepshelfPower);
     let kind = registrar
         .block_entity_type(TABLE_ENTITY)
         .blocks(&[TABLE_BLOCK_PATH])
@@ -218,12 +229,17 @@ impl BlockEntityPart for TableEntity {
             };
             let y = origin[1] + OFFER_Y + OFFER_H * slot as f32 + 5.0;
             if level <= 0 {
-                draw.text("-", [origin[0] + OFFER_X + 2.0, y], 0x6060_6060, false);
+                draw.text(
+                    "-",
+                    [origin[0] + OFFER_X + 2.0, y],
+                    OFFER_EMPTY_COLOR,
+                    false,
+                );
                 continue;
             }
             let points = xp_cost(level, slot);
             let label = format!("{level}  ({points} xp)");
-            draw.text(&label, [origin[0] + OFFER_X + 2.0, y], 0x80_FF20, false);
+            draw.text(&label, [origin[0] + OFFER_X + 2.0, y], OFFER_COLOR, false);
         }
         let stats = format!(
             "E {}  Q {}  A {}",
@@ -231,7 +247,12 @@ impl BlockEntityPart for TableEntity {
             data.get(DATA_QUANTA).copied().unwrap_or(0),
             data.get(DATA_ARCANA).copied().unwrap_or(0),
         );
-        draw.text(&stats, [origin[0] + 8.0, origin[1] + 66.0], 0x404040, false);
+        draw.text(
+            &stats,
+            [origin[0] + 8.0, origin[1] + 66.0],
+            STATS_COLOR,
+            false,
+        );
     }
 
     /// A press on one of the three offer rows names that menu button.
@@ -505,6 +526,7 @@ fn stat_file(name: &str) -> Option<crate::runtime::ShelfStats> {
         | "minecraft:piglin_wall_head" => Some(ShelfStats::new(0.0, 0.0, 5.0, 0.0)),
         "apothic_enchanting:hellshelf" => Some(crate::runtime::HELLSHELF_STATS),
         "apothic_enchanting:seashelf" => Some(SEASHELF_STATS),
+        "apothic_enchanting:deepshelf" => Some(DEEPSHELF_STATS),
         _ => None,
     }
 }
@@ -720,6 +742,20 @@ mod tests {
             (sea.max_eterna, sea.eterna, sea.quanta, sea.arcana),
             (45.0, 3.0, 0.0, 3.0)
         );
+        let deep = stat_file("apothic_enchanting:deepshelf").unwrap();
+        assert_eq!(
+            (deep.max_eterna, deep.eterna, deep.quanta, deep.arcana),
+            (70.0, 5.0, 5.0, 5.0)
+        );
+    }
+
+    #[test]
+    fn the_screen_text_colours_are_opaque() {
+        // `DrawContext::text` takes ARGB and fully transparent text draws
+        // nothing: the `table-offers.png` gap was 0x00RRGGBB colours.
+        for colour in [OFFER_COLOR, OFFER_EMPTY_COLOR, STATS_COLOR] {
+            assert_eq!(colour >> 24, 0xFF, "colour {colour:#010x} is not opaque");
+        }
     }
 
     #[test]
