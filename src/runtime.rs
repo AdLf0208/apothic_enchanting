@@ -61,6 +61,11 @@ pub const HELLSHELF_STATS: ShelfStats = ShelfStats::new(45.0, 3.0, 3.0, 0.0);
 /// (`maxEterna` 45, `eterna` 3, `quanta` 0, `arcana` 3; no flags).
 pub const SEASHELF_STATS: ShelfStats = ShelfStats::new(45.0, 3.0, 0.0, 3.0);
 
+/// The Deepshelf's contribution, from the jar's
+/// `data/apothic_enchanting/enchanting_stats/deepshelf.json`
+/// (`maxEterna` 70, `eterna` 5, `quanta` 5, `arcana` 5; no flags).
+pub const DEEPSHELF_STATS: ShelfStats = ShelfStats::new(70.0, 5.0, 5.0, 5.0);
+
 /// A shelf's answer on the pin's `enchant_power_bonus` hook
 /// (`IBlockExtension.getEnchantPowerBonus`): Apothic's Eterna in NeoForge's
 /// enchant-power unit, where one unit is one bookshelf.
@@ -766,6 +771,21 @@ mod tests {
         assert_eq!(stats.eterna, 6.0);
         assert_eq!(stats.quanta, 15.0);
         assert_eq!(stats.arcana, 6.0);
+    }
+
+    #[test]
+    fn the_deepshelf_carries_the_jars_numbers() {
+        // data/apothic_enchanting/enchanting_stats/deepshelf.json in 1.6.4.
+        assert_eq!(DEEPSHELF_STATS.max_eterna, 70.0);
+        assert_eq!(DEEPSHELF_STATS.eterna, 5.0);
+        assert_eq!(DEEPSHELF_STATS.quanta, 5.0);
+        assert_eq!(DEEPSHELF_STATS.arcana, 5.0);
+        assert_eq!(enchant_power(DEEPSHELF_STATS), 2.5);
+        let stats = TableStats::from_shelves(&[DEEPSHELF_STATS; 2]);
+        assert_eq!(stats.eterna, 10.0);
+        assert_eq!(stats.quanta, 25.0);
+        assert_eq!(stats.arcana, 10.0);
+        assert_eq!(stats.clues, 1);
     }
 
     #[test]

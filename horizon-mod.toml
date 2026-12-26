@@ -12,13 +12,14 @@
 # local-only forever, never published.
 id = "apothic_enchanting"
 name = "Apothic Enchanting"
-version = "0.1.1"
+version = "0.1.2"
 description = """A port of Apothic Enchanting's enchanting table for Horizon: the table block
 with its own block entity, a two-slot menu (the item and the lapis fuel) and a screen, the shelf-stat
 sweep (Eterna, Quanta, Arcana, clues) with its step-ladder cap, the three offers the stats produce, and
 an offer press that rolls enchantments and charges the experience in points, plus the
-`/apothic_enchanting stats` readout. The 24 Apothic shelves, the Raven table, infusion, reforging
-and the mod's 21 enchantments are not ported yet."""
+`/apothic_enchanting stats` readout. Three shelves (Hellshelf, Seashelf, Deepshelf) are carried;
+the remaining Apothic shelves, the Raven table, infusion, reforging and the mod's 21 enchantments
+are not ported yet."""
 authors = ["Shadows-of-Fire", "AdLf0208"]
 # The content API: exact and checked. This package ships carried content beside
 # its code, so the capability is a real claim.

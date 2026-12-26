@@ -1,11 +1,11 @@
-# Package receipt — apothic_enchanting 0.1.1
+# Package receipt — apothic_enchanting 0.1.2
 
 | field | value |
 |---|---|
-| version | `0.1.1` |
+| version | `0.1.2` |
 | file | `apothic_enchanting.hmod` |
-| bytes | 41,570 |
-| sha256 | `d84c9af740553b97e5d26d2ac2edfbffb2438b9837dbe08e5ef4004481ae987b` |
+| bytes | 45,506 |
+| sha256 | `f29ecd61ca2d0eb6a1959d1095aba3d0ce8fd111f07a136c160b18b9455fc9cf` |
 | source | this tag — the tree here is the source that produced the archive |
 | game | 26.3 |
 | horizon | `ee172b7b26ebc080a62d0914363e5e3c4de68c84` |

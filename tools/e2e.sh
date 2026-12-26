@@ -26,7 +26,11 @@
 #      table to exactly 3 Eterna, 15 Quanta and 3 Arcana (a vanilla bookshelf at
 #      the same position reads 2 Eterna as the differential), two Seashelves
 #      read 6 / 15 / 6, and removing them returns to 0 / 15 / 0.
-#   8. in the same default leg, capture frames with `ctl screenshot` into
+#   8. the Deepshelf family: one Deepshelf raises the bare table to exactly
+#      5 Eterna, 20 Quanta and 5 Arcana, a vanilla bookshelf at the same
+#      position reads 2 (the differential), two Deepshelves read 10 / 25 / 10,
+#      and removing them returns to 0 / 15 / 0.
+#   9. in the same default leg, capture frames with `ctl screenshot` into
 #      $SHOT_DIR (offscreen renderer keeps screenshots enabled), for read-open
 #      visual verification against these parsed assertions.
 #
@@ -64,6 +68,7 @@ fi
 TABLE=apothic_enchanting:apothic_enchanting_table
 SHELF=apothic_enchanting:hellshelf
 SEASHELF=apothic_enchanting:seashelf
+DEEPSHELF=apothic_enchanting:deepshelf
 SWORD=minecraft:diamond_sword
 LAPIS=minecraft:lapis_lazuli
 VANILLA=minecraft:enchanting_table
@@ -457,6 +462,46 @@ SEALINE=$(info "$CX" "$Y" "$CZ")
 [ "$(field quanta "$SEALINE")" = 15 ] || fail "the table kept Quanta after the Seashelves were removed: $SEALINE"
 [ "$(field arcana "$SEALINE")" = 0 ] || fail "the table kept Arcana after the Seashelves were removed: $SEALINE"
 
+say "the Deepshelf family: one shelf gives its own 5 Eterna, 20 Quanta and 5 Arcana"
+place_block "$((CX + 2))" "$Y" "$CZ" "$DEEPSHELF"
+DEEPLINE=$(info "$CX" "$Y" "$CZ")
+echo "readout: $DEEPLINE"
+if [ "$SELFTEST" = 1 ]; then
+    # Inverted assertion: the deepshelf must read 0 Eterna; it reads 5.
+    [ "$(field eterna "$DEEPLINE")" = 0 ] || fail "SELFTEST: the Deepshelf gave $(field eterna "$DEEPLINE") Eterna, expected the wrong 0 (selftest, must fail)"
+fi
+[ "$(field eterna "$DEEPLINE")" = 5 ] || fail "one Deepshelf gave Eterna $(field eterna "$DEEPLINE"), expected 5: $DEEPLINE"
+[ "$(field quanta "$DEEPLINE")" = 20 ] || fail "one Deepshelf gave Quanta $(field quanta "$DEEPLINE"), expected 20: $DEEPLINE"
+[ "$(field arcana "$DEEPLINE")" = 5 ] || fail "one Deepshelf gave Arcana $(field arcana "$DEEPLINE"), expected 5: $DEEPLINE"
+[ "$(field clues "$DEEPLINE")" = 1 ] || fail "one Deepshelf gave clues $(field clues "$DEEPLINE"), expected 1: $DEEPLINE"
+shot "deepshelf-table"
+
+say "a vanilla bookshelf at the same position gives 2, not the Deepshelf's 5 (differential)"
+ctl command "setblock $((CX + 2)) $Y $CZ minecraft:bookshelf" >/dev/null
+ctl wait 4 >/dev/null
+DBLINE=$(info "$CX" "$Y" "$CZ")
+echo "readout: $DBLINE"
+[ "$(field eterna "$DBLINE")" = 2 ] || fail "a vanilla bookshelf gave Eterna $(field eterna "$DBLINE"), expected 2: $DBLINE"
+[ "$(field arcana "$DBLINE")" = 0 ] || fail "a vanilla bookshelf gave Arcana $(field arcana "$DBLINE"), expected 0: $DBLINE"
+
+say "a second Deepshelf raises it to 10 Eterna, 25 Quanta and 10 Arcana"
+ctl command "setblock $((CX + 2)) $Y $CZ $DEEPSHELF" >/dev/null
+place_block "$CX" "$Y" "$((CZ + 2))" "$DEEPSHELF"
+DEEPLINE=$(info "$CX" "$Y" "$CZ")
+echo "readout: $DEEPLINE"
+[ "$(field eterna "$DEEPLINE")" = 10 ] || fail "two Deepshelves gave Eterna $(field eterna "$DEEPLINE"), expected 10: $DEEPLINE"
+[ "$(field quanta "$DEEPLINE")" = 25 ] || fail "two Deepshelves gave Quanta $(field quanta "$DEEPLINE"), expected 25: $DEEPLINE"
+[ "$(field arcana "$DEEPLINE")" = 10 ] || fail "two Deepshelves gave Arcana $(field arcana "$DEEPLINE"), expected 10: $DEEPLINE"
+
+say "removing the Deepshelves returns the table to 0 Eterna, 15 Quanta and 0 Arcana"
+ctl command "setblock $((CX + 2)) $Y $CZ minecraft:air" >/dev/null
+ctl command "setblock $CX $Y $((CZ + 2)) minecraft:air" >/dev/null
+ctl wait 4 >/dev/null
+DEEPLINE=$(info "$CX" "$Y" "$CZ")
+[ "$(field eterna "$DEEPLINE")" = 0 ] || fail "the table kept Eterna after the Deepshelves were removed: $DEEPLINE"
+[ "$(field quanta "$DEEPLINE")" = 15 ] || fail "the table kept Quanta after the Deepshelves were removed: $DEEPLINE"
+[ "$(field arcana "$DEEPLINE")" = 0 ] || fail "the table kept Arcana after the Deepshelves were removed: $DEEPLINE"
+
 say "survival at level 30, the sword in the table and no lapis yet"
 ctl command "gamemode survival" >/dev/null
 ctl command "xp add @s 1395 points" >/dev/null
@@ -561,4 +606,4 @@ if [ "$SELFTEST" = 1 ]; then
     exit 0
 fi
 
-echo "PASS: the table reads 30 Eterna from fifteen bookshelves (28 with fourteen, 0 with none), offers vanilla's 1/2/3 with no shelves and 30 with them, enchants a sword on a pressed offer, spends one lapis and charges exactly that offer's experience; no lapis refuses, an enchanted item has no offers, a vanilla enchanting table is untouched, a Hellshelf gives its own 3 Eterna / 3 Quanta (6 / 21 for two) and a Seashelf gives 3 Eterna / 15 Quanta / 3 Arcana (6 / 15 / 6 for two) where a vanilla bookshelf gives 2 Eterna / 15 Quanta / 0 Arcana"
+echo "PASS: the table reads 30 Eterna from fifteen bookshelves (28 with fourteen, 0 with none), offers vanilla's 1/2/3 with no shelves and 30 with them, enchants a sword on a pressed offer, spends one lapis and charges exactly that offer's experience; no lapis refuses, an enchanted item has no offers, a vanilla enchanting table is untouched, a Hellshelf gives its own 3 Eterna / 3 Quanta (6 / 21 for two), a Seashelf gives 3 Eterna / 15 Quanta / 3 Arcana (6 / 15 / 6 for two) and a Deepshelf gives 5 Eterna / 20 Quanta / 5 Arcana (10 / 25 / 10 for two) where a vanilla bookshelf gives 2 Eterna / 15 Quanta / 0 Arcana"

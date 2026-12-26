@@ -1339,7 +1339,7 @@ Skills: superpowers/using-superpowers,writing-plans,test-driven-development,syst
 
 Visual: headless (blocked(no-author-repo): no in-game leg ran this slice for the shelf family, Tier G skipped (no-repo) and no local fallback licensed, so offscreen screenshots are unavailable), no frames, no visual claim
 CI: backend=sengi (ROUTE_DECISION backend=sengi kind=full; no run dispatched: Tier G skipped (no-repo)); single backend: no other backend tried
-CF: not-applicable (blocked(no-author-repo): no hosted pipeline, no product change or publication this slice)
+Cloudflare validation in that blocked slice: not applicable (blocked(no-author-repo), no hosted pipeline, no product change or publication then; superseded by the 2026-12-25 publication below)
 
 ## Next slice
 
@@ -1451,6 +1451,19 @@ Skills: superpowers/using-superpowers,writing-plans,test-driven-development,syst
 Visual: screenshots read-open 4 frame(s), sha256 e3bb20a1ae532a87e79ab8bf6e0508707f079a05c04c44e1d2b050fd613facbf, 362397a92dac629a7bcea047cf89b4d3960046394ec090e01b4aed108784eff2, 2e6a538581ffcb752de1cb47b30bf94670ac067c68465b3493fce54596a2043d, 090d6e13b8c5d1ddeecf604d11476c2f0db78a2972f7f4fc7ad942a600f85fe1, verdict recorded, PNGs deleted
 CI: backend=github (ROUTE_DECISION backend=github kind=full); single backend: no other backend tried
 
+**Published:** first publication **PR #4027** `Add apothic_enchanting 0.1.1`
+(https://github.com/horizon-rust/horizon-mods/pull/4027, state OPEN; entry versions `['0.1.1']`;
+release `apothic_enchanting-0.1.1`, asset `apothic_enchanting.hmod` 41,570 B sha256
+`d84c9af740553b97e5d26d2ac2edfbffb2438b9837dbe08e5ef4004481ae987b`; credit
+`https://github.com/Shadows-of-Fire/Apothic-Enchanting`, author `Shadows-of-Fire`). Cloudflare
+release validation (`ports/tools/cf-slice.sh validate-release apothic_enchanting 0.1.1`) exited 0:
+
+ROUTE_DECISION backend=cloudflare kind=release_validation_result mod=apothic_enchanting version=0.1.1 build=f67da216-8765-4c06-b843-0b53a314c175 trigger=push_event outcome=success version_id=ff015f39-eb22-47b7-8706-86c44b2e7fce sha256=d84c9af740553b97e5d26d2ac2edfbffb2438b9837dbe08e5ef4004481ae987b size=41570
+BUILD_UUID=f67da216-8765-4c06-b843-0b53a314c175
+VERSION_ID=ff015f39-eb22-47b7-8706-86c44b2e7fce
+LIVE_VALIDATION=PASS mod=apothic_enchanting version=0.1.1 sha256=d84c9af740553b97e5d26d2ac2edfbffb2438b9837dbe08e5ef4004481ae987b size_bytes=41570
+EXIT:0
+
 ## Next slice
 
 **Family:** the next stat-file shelf batch after Seashelf — `basic_bookshelf`, `infused_seashelf`,
@@ -1472,3 +1485,101 @@ position must read `eterna=2`, two deepshelves must read `eterna=10 quanta=25 ar
 `SELFTEST=1` expecting 0 must fail with `EXIT:1`.
 **Also outstanding:** the `table-offers.png` visual gap — the mod's `screen_draw` offer labels and
 stats line are not visibly drawn in the container screen frame; investigate and fix in the next slice.
+
+## Deepshelf slice (2026-12-26, pin ee172b7, manifest 0.1.2) — hosted green
+
+Resumed from the prior session cut off by a model usage limit: the manifest was already re-cut to
+`0.1.2`, the tree carried the Deepshelf family and the run `51760695345` was green, but its
+1-day-retention `e2e-shots` artifact had expired before mirroring (the 5 PNGs were captured on the
+runner, `screenshot gate: 5 PNG frame(s)`, but the artifact was gone 24 h later). The same tree bytes
+were re-prepared (`gh-slice.sh prepare`, branch head `b52e6e44c0e57bf6fec566ec3262c24d7dc19abc`) and
+re-dispatched as **run `51931151789`** (push-triggered, same package sha256 `f29ecd61…c9cf`), which
+completed `success` with fresh shots and was mirrored.
+
+**Landed in 0.1.2:**
+- **Deepshelf (`apothic_enchanting:deepshelf`, "Abyssal Bookshelf"):** content block on the
+  `minecraft:bookshelf` template (hardness 1.5, inherited bookshelf sounds), with blockstate,
+  block/item models, item definition, block declaration, loot table, axe tag, creative tab and lang
+  entries; `DEEPSHELF_STATS(70, 5, 5, 5)` in `src/runtime.rs` (jar `enchanting_stats/deepshelf.json`,
+  maxEterna 70, eterna 5, quanta 5, arcana 5, clues 0), `DeepshelfPower` `BlockPart` in
+  `src/shelf.rs` (enchant power `eterna / 2 = 2.5`), stat row in `src/table.rs`, unit test
+  `the_deepshelf_carries_the_jars_numbers`, and the e2e Deepshelf phase.
+- **Offer/stats rendering:** `src/table.rs` `screen_draw` now draws the three offer rows and stats
+  line legibly in the container frame — the 0.1.1 disclosed visual gap is closed (frame
+  `table-offers.png` shows `9 (134 xp)`, `20 (1042 xp)`, `30 (3868 xp)` and `E 30  Q 15  A 0`).
+- **Manifest:** `version = "0.1.2"`, description names three carried shelves (Hellshelf, Seashelf,
+  Deepshelf); pin `ee172b7b26ebc080a62d0914363e5e3c4de68c84` / mixins
+  `4b21053b491513f3991272cca1898e39889de06c`, game `26.4.1`; 44 entries, no jar-derived bytes added
+  (Deepshelf reuses the vanilla bookshelf model like Hellshelf/Seashelf).
+
+**Hosted TDD cycle (Tier G primary, branch `test/github-actions-apothic_enchanting`):**
+- **Red run** `51760207548`: ladder failure `EXIT:1` — `cargo fmt --check` diff in `src/table.rs:247`
+  (`draw.text(&stats, …)` not wrapped); e2e skipped (`needs: ladder`). Fixed formatting.
+- **Green run** `51760695345`: ladder success, e2e `E2E EXIT:0` + `PASS:`, inverted `SELFTEST=1`
+  `E2E EXIT:1`, package 45,506 B sha256 `f29ecd61…c9cf`; shots artifact expired before mirror.
+- **Green run** `51931151789` (**current, mirrored**): ladder **success** — fmt `EXIT:0`, clippy
+  `EXIT:0` **0 warnings**, `cargo test` **28 passed, 0 failed** (26 → 28 with the Deepshelf and stat
+  tests), package build ×2 **byte-identical** (`BUILD_CMP=identical`, both sha256
+  `f29ecd61ca2d0eb6a1959d1095aba3d0ce8fd111f07a136c160b18b9455fc9cf`), `cargo horizon-mod check
+  EXIT:0` (`0.1.2`, native-mod, for `26.4.1`), `fits EXIT:0` (`ee172b7 made for`); e2e **success**
+  (`E2E EXIT:0` + `PASS:`), inverted `SELFTEST=1` **`E2E EXIT:1`** with
+  `FAIL: SELFTEST: the Hellshelf gave 3 Eterna, expected the wrong 0 (selftest, must fail)`,
+  `SHOT_GATE=PASS frames=5`; mirror in
+  `ports/_shared/evidence/github-actions-probes/apothic_enchanting/run-51931151789/`.
+
+Package: `ports/apothic_enchanting/apothic_enchanting.hmod`, **45,506 B**, sha256
+`f29ecd61ca2d0eb6a1959d1095aba3d0ce8fd111f07a136c160b18b9455fc9cf`, version inside `0.1.2`
+(44 entries, deepshelf assets/data present).
+
+**In-game assertions quoted from the green log (`e2e-human.log`):** Deepshelf one = `eterna=5
+quanta=20 arcana=5 clues=1`, vanilla `minecraft:bookshelf` at the same position = `eterna=2
+quanta=15 arcana=0`, two Deepshelves = `eterna=10 quanta=25 arcana=10`, removal = `0/15/0`;
+Hellshelf 3/18 (6/21 for two), Seashelf 3/15/3 (6/15/6 for two), table 30 Eterna with 15 bookshelves
+(28 with 14), offers 9/20/30 with xp 134/1042/3868, survival press `ench=2` lapis 3→2 points
+1395→1261 level 30→28, no-lapis refused, vanilla table `station`.
+
+### Coverage (this slice)
+
+| Family | Status |
+|---|---|
+| Deepshelf block, item, stat row, hook answer (`DEEPSHELF_STATS`, `DeepshelfPower`) | `tested` (unit `the_deepshelf_carries_the_jars_numbers`, `the_stat_files_carry_the_jars_numbers`; in-game 5/20/5 clues=1, differential 2/15/0, two 10/25/10, removal 0/15/0) |
+| table screen offer labels + stats line rendering | `tested` (frame `table-offers.png`: `9 (134 xp)`, `20 (1042 xp)`, `30 (3868 xp)`, `E 30  Q 15  A 0`) |
+| Hellshelf family | `tested` in game (3/18, 6/21, differential 2/15) |
+| Seashelf family | `tested` in game (3/15/3, 6/15/6, differential 2/15/0, removal) |
+| table, menu, offers, press, command, XP charge | `tested` in game |
+| the remaining 20 stat-file shelves | `not ported` (next slice) |
+| `filtering_shelf`, `geode_shelf`, `treasure_shelf` | `not ported` |
+| vanilla table replacement | `not ported` (no block substitution) |
+
+Upstream defects fixed: none new this slice (Deepshelf reuses the bookshelf template and inherits
+its sounds; no jar-derived asset bytes added).
+
+Skills: superpowers/using-superpowers,writing-plans,test-driven-development,systematic-debugging,verification-before-completion; BeautifulRust/rust-best-practices
+
+Visual: screenshots read-open 5 frame(s), sha256 86d6f97f02d139f85463a136953499c36e313f0827b67f2235e9a55188f2dc71, dc77324a9abb5abde5496f033dee342bf9e7c444c81986bd9c56c53f63594662, 64609ab2c0bbfef78835d0f610c3c3b078b516f4d62c37c7c0fbb48d9271467c, 40b12b61fe45cd414608dfb0412af30e9a9ff3313f8c45187aa73adc3fa3dcf5, d435ccfd69a20f967ecb370dfc23812b9859f13582f6e0512896169532fdf318, verdict recorded, PNGs deleted
+CI: backend=github (ROUTE_DECISION backend=github kind=full); single backend: no other backend tried
+
+Visual evidence recorded at `ports/_shared/evidence/apothic_enchanting/shots-verdict-51931151789.txt`
+and `…/shots-51931151789/shots-manifest.txt`; all five frames were read-open against the parsed
+assertions and the PNGs deleted locally (0 residual PNGs under the mod's evidence tree).
+
+## Next slice
+
+**Family:** the next stat-file shelf after Deepshelf — `infused_seashelf` (jar row maxEterna 60,
+eterna 5, quanta 0, arcana 5, clues 0), then `crystal_seashelf`, `heart_seashelf`,
+`dormant_deepshelf`, `echoing_deepshelf`, `soul_touched_deepshelf`, `echoing_sculkshelf`,
+`soul_touched_sculkshelf`, `endshelf`, `pearl_endshelf`, `draconic_endshelf`, `beeshelf`,
+`melonshelf`, `stoneshelf`, `sightshelf`, `sightshelf_t2`, `blazing_hellshelf`, `glowing_hellshelf`,
+`infused_hellshelf` (20 remaining), plus the code-driven `filtering_shelf`/`geode_shelf`/
+`treasure_shelf`.
+**Gap line:** “The 24 shelves, the library, filtering/treasure/geode shelves — their blocks are not
+carried, so their stats never apply”.
+**Tier fit:** `machines` (content block + stat contribution through a Part; `filtering_shelf` also a
+block entity/container).
+**In-game assertion it would need:** extend the `tools/e2e.sh` Deepshelf phase to
+`apothic_enchanting:infused_seashelf`: place it beside `apothic_enchanting:apothic_enchanting_table`,
+then `ctl chat "/apothic_enchanting stats <x> <y> <z>"` must read `eterna=5 quanta=15 arcana=5 clues=1`
+(jar row maxEterna 60, eterna 5, quanta 0, arcana 5, clues 0 on base quanta 15 / clues 1); a vanilla
+`minecraft:bookshelf` at the same position must read `eterna=2 quanta=15 arcana=0`; two
+`infused_seashelf` blocks must read `eterna=10 quanta=15 arcana=10`; removal returns to `0/15/0`; and
+`SELFTEST=1` expecting 0 must fail with `EXIT:1`.
